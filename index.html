@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>김유정역 레일바이크 방명록</title>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: linear-gradient(135deg, #e0f4ff 0%, #fce4f3 100%);
+      font-family: 'Gaegu', cursive;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    header { text-align: center; padding: 24px 0 12px; }
+    header h1 { font-size: 2rem; color: #3D5A80; }
+    header p  { font-size: 1.1rem; color: #7a7aaa; margin-top: 4px; }
+
+    .section { background: white; border-radius: 20px; padding: 20px; max-width: 480px; margin: 16px auto; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .section h2 { font-size: 1.3rem; color: #3D5A80; margin-bottom: 14px; }
+
+    /* 캐릭터 선택 */
+    .char-grid { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .char-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      background: #f0f6ff; border: 3px solid transparent;
+      border-radius: 16px; padding: 10px 14px; cursor: pointer; transition: all 0.2s;
+      font-family: 'Gaegu', cursive;
+    }
+    .char-btn .emoji { font-size: 2.2rem; line-height: 1; }
+    .char-btn .label { font-size: 0.85rem; color: #5a7aaa; }
+    .char-btn:hover, .char-btn.active { border-color: #98C1D9; background: #d9eeff; transform: scale(1.08); }
+    .char-btn.active .label { color: #3D5A80; font-weight: 700; }
+
+    input, textarea {
+      width: 100%; padding: 12px 16px; border: 2px solid #d4e6f7; border-radius: 14px;
+      font-family: 'Gaegu', cursive; font-size: 1.1rem; outline: none; transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus { border-color: #98C1D9; }
+    textarea { height: 100px; resize: none; margin-top: 10px; }
+
+    .stars { font-size: 2rem; cursor: pointer; letter-spacing: 4px; }
+    .star { color: #ccc; transition: color 0.15s; }
+    .star.on { color: #FFD166; }
+
+    .submit-btn {
+      width: 100%; padding: 14px; background: linear-gradient(90deg, #98C1D9, #3D5A80);
+      color: white; border: none; border-radius: 16px; font-size: 1.2rem;
+      font-family: 'Gaegu', cursive; cursor: pointer; margin-top: 6px; transition: opacity 0.2s;
+    }
+    .submit-btn:hover { opacity: 0.85; }
+
+    .entry { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px dashed #e0e8f4; }
+    .entry:last-child { border-bottom: none; }
+    .avatar { font-size: 2.4rem; line-height: 1; }
+    .entry-body { flex: 1; }
+    .entry-nick { font-size: 1.05rem; color: #3D5A80; font-weight: 700; }
+    .entry-char-label { font-size: 0.85rem; color: #98C1D9; }
+    .entry-stars { font-size: 1rem; color: #FFD166; }
+    .entry-msg { font-size: 1rem; color: #555; margin-top: 2px; }
+    .entry-date { font-size: 0.85rem; color: #aaa; margin-top: 4px; }
+    .empty { text-align: center; color: #aac; padding: 20px 0; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚲 김유정역 레일바이크 방명록</h1>
+    <p>나만의 캐릭터로 추억을 남겨봐요 ✨</p>
+  </header>
+
+  <div class="section">
+    <h2>🐾 내 캐릭터 고르기</h2>
+    <div class="char-grid" id="charGrid">
+      <button class="char-btn active" data-char="🐶" data-name="강아지"><span class="emoji">🐶</span><span class="label">강아지</span></button>
+      <button class="char-btn" data-char="🐰" data-name="토끼"><span class="emoji">🐰</span><span class="label">토끼</span></button>
+      <button class="char-btn" data-char="🐱" data-name="고양이"><span class="emoji">🐱</span><span class="label">고양이</span></button>
+      <button class="char-btn" data-char="🐨" data-name="코알라"><span class="emoji">🐨</span><span class="label">코알라</span></button>
+      <button class="char-btn" data-char="🐼" data-name="판다"><span class="emoji">🐼</span><span class="label">판다</span></button>
+      <button class="char-btn" data-char="🦊" data-name="여우"><span class="emoji">🦊</span><span class="label">여우</span></button>
+      <button class="char-btn" data-char="🐻" data-name="곰"><span class="emoji">🐻</span><span class="label">곰</span></button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>✏️ 방명록 쓰기</h2>
+    <input type="text" id="nickInput" placeholder="닉네임을 입력하세요" maxlength="12">
+    <div style="margin: 12px 0 4px;">
+      <div class="stars" id="starRow">
+        <span class="star on" data-i="1">★</span>
+        <span class="star on" data-i="2">★</span>
+        <span class="star on" data-i="3">★</span>
+        <span class="star"    data-i="4">★</span>
+        <span class="star"    data-i="5">★</span>
+      </div>
+    </div>
+    <textarea id="msgInput" placeholder="오늘 레일바이크는 어떠셨나요? 🌿"></textarea>
+    <button class="submit-btn" onclick="submitEntry()">방명록 남기기 🎉</button>
+  </div>
+
+  <div class="section">
+    <h2>📖 방명록 모아보기</h2>
+    <div id="entryList"><p class="empty">아직 방명록이 없어요. 첫 번째 주인공이 되어봐요! 🌟</p></div>
+  </div>
+
+  <script>
+    let selectedChar = '🐶';
+    let selectedCharName = '강아지';
+    let selectedStar = 3;
+
+    document.getElementById('charGrid').addEventListener('click', e => {
+      const btn = e.target.closest('.char-btn');
+      if (!btn) return;
+      document.querySelectorAll('.char-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedChar = btn.dataset.char;
+      selectedCharName = btn.dataset.name;
+    });
+
+    const stars = document.querySelectorAll('.star');
+    stars.forEach(s => {
+      s.addEventListener('click', () => {
+        selectedStar = +s.dataset.i;
+        stars.forEach(st => st.classList.toggle('on', +st.dataset.i <= selectedStar));
+      });
+    });
+
+    let entries = JSON.parse(localStorage.getItem('railbike_entries') || '[]');
+    renderEntries();
+
+    function submitEntry() {
+      const nick = document.getElementById('nickInput').value.trim();
+      const msg  = document.getElementById('msgInput').value.trim();
+      if (!nick || !msg) { alert('닉네임과 메시지를 입력해주세요 😊'); return; }
+      const entry = { char: selectedChar, charName: selectedCharName, nick, star: selectedStar, msg, date: new Date().toLocaleDateString('ko-KR') };
+      entries.unshift(entry);
+      localStorage.setItem('railbike_entries', JSON.stringify(entries));
+      document.getElementById('nickInput').value = '';
+      document.getElementById('msgInput').value = '';
+      renderEntries();
+      alert('방명록이 등록됐어요! 🎉');
+    }
+
+    function renderEntries() {
+      const list = document.getElementById('entryList');
+      if (!entries.length) { list.innerHTML = '<p class="empty">아직 방명록이 없어요. 첫 번째 주인공이 되어봐요! 🌟</p>'; return; }
+      list.innerHTML = entries.map(e => `
+        <div class="entry">
+          <div class="avatar">${e.char}</div>
+          <div class="entry-body">
+            <div class="entry-nick">${e.nick} <span class="entry-char-label">${e.charName || ''}</span> <span class="entry-stars">${'★'.repeat(e.star)}${'☆'.repeat(5-e.star)}</span></div>
+            <div class="entry-msg">${e.msg}</div>
+            <div class="entry-date">${e.date}</div>
+          </div>
+        </div>`).join('');
+    }
+  </script>
+</body>
+</html>
